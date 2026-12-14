@@ -17,7 +17,7 @@ the plugin carries alone.
 
 1. **Nothing hardcoded.** Every value is a placeholder that names a database source (`{{post.title}}`,
    `{{acf.hero_image|image}}`, `{{option.legal_name}}`, `{{rankmath.description}}`). Typing a fact into a
-   template is wrong even when the fact is constant: it belongs in Site Settings, Rank Math or a field, and the
+   template is wrong even when the fact is constant: it belongs in Business details (`business.*`), a field or a setting, and the
    template reads it. If the source does not exist, ask for the field rather than inventing the value.
 2. **Only what the user can see.** A property is justified when a visitor landing on that page for its purpose
    could see that information there and would have use for it. Meta descriptions, hidden fields and hard-coded
@@ -55,6 +55,27 @@ the plugin carries alone.
    host blocks Googlebot) and the Schema Markup Validator. Report errors, warnings and what each warning means.
 7. **Hand over.** Explain each template in one table row: applies to, what it adds, which fields it reads and
    which of those still need confirming. Export the set as JSON so it can be re-imported by name.
+
+## Starting from the guide's blueprints (0.3.0)
+
+When the site's kinds of page match the schema markup guide's blueprints, set the site up under Schema Editor →
+Site setup instead of writing templates; write templates only for what no blueprint covers.
+
+- The setup is one JSON document: `wp schema-editor mapping export` / `import` / `validate`. Two samples are in
+  `docker/e2e/blueprints/`. `wp schema-editor mapping slots <blueprint>` lists every part with the guide's Pick;
+  `wp schema-editor mapping sources --post-type=<type>` lists every source the site offers.
+- Per part: an expression (`acf.price_from`, `business.legal_name`, `settings.se_area_name`),
+  `false` to switch it off, `{"fixed": …}` only for codes and constants (GBP, NewCondition), `{"each": …,
+  "slots": {…}}` for lists. The three rules above still hold: a fact about the business comes from a field.
+- Changes per page type or site-wide: `remove` (paths), `set` (path → template value; also `@type` and new
+  parts), `add` (whole nodes with an `@id`). The blueprints carry the guide's example businesses' types
+  (AccountingService and so on): set the site's own `organization.@type` (never one the guide forbids:
+  ProfessionalService, FAQPage, HowTo, SpecialAnnouncement).
+- The business's facts live in Schema Editor → Business details and the blueprints read them by default; no
+  other plugin is needed.
+- The guide's Never and Sign-off properties only warn. Say so to Joeri when a setup keeps one, with the reason.
+- Verify: the Site setup preview (empty parts, structural checks), then `bash docker/e2e-blueprints.sh` locally,
+  then the live page as in step 6 of the workflow.
 
 ## When the plugin carries the whole graph
 

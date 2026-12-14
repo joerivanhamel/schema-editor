@@ -97,6 +97,7 @@ final class SettingsPage {
 		echo '<tr><th scope="row"><label for="se_breadcrumb_callback">' . esc_html__( 'Breadcrumb trail function', 'schema-editor' ) . '</label></th><td>';
 		echo '<input type="text" class="regular-text code" id="se_breadcrumb_callback" name="' . esc_attr( Settings::OPTION ) . '[breadcrumb_callback]" value="' . esc_attr( (string) $values['breadcrumb_callback'] ) . '">';
 		echo '<p class="description">' . esc_html__( 'Optional. The name of the theme function that returns the visible breadcrumb trail, so page.breadcrumbs (and a BreadcrumbList built from it) matches what visitors see. Leave empty to build the trail from page titles, the posts page, post type archives and terms.', 'schema-editor' ) . '</p></td></tr>';
+		$this->checkbox( 'other_schema_off', __( 'While Schema Editor prints its own graph, switch off the structured data of Rank Math, Yoast SEO, All in One SEO and WooCommerce product pages, so each page has one graph (SEOPress offers no such switch: turn its structured data off in SEOPress)', 'schema-editor' ), (bool) ( $values['other_schema_off'] ?? true ) );
 		$this->checkbox( 'force_global_entities', __( 'Always print Rank Math\'s Organization, WebSite and WebPage nodes on single posts and pages (Rank Math skips them when a post\'s schema type is "off", which leaves nothing for a template to merge into)', 'schema-editor' ), (bool) $values['force_global_entities'] );
 		$this->checkbox( 'disable_rankmath_search', __( 'Remove the sitelinks search box (WebSite.potentialAction) from Rank Math\'s graph', 'schema-editor' ), (bool) $values['disable_rankmath_search'] );
 		$this->checkbox( 'debug_comment', __( 'Print an HTML comment in the footer naming the templates that ran (for checking on staging)', 'schema-editor' ), (bool) $values['debug_comment'] );
@@ -163,7 +164,7 @@ final class SettingsPage {
 		if ( ! is_array( $file ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
 			$this->back( __( 'No file received.', 'schema-editor' ) );
 		}
-		$json    = (string) file_get_contents( $file['tmp_name'] ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- uploaded file.
+		$json    = (string) file_get_contents( $file['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded file on this server, not a URL.
 		$decoded = json_decode( $json, true );
 		if ( ! is_array( $decoded ) ) {
 			$this->back( __( 'The file is not valid JSON.', 'schema-editor' ) );

@@ -1,7 +1,8 @@
 """Build the installable plugin zip with forward-slash entry names (PowerShell's Compress-Archive writes
 backslashes, which unpack as literal file names on a Linux host). Run from the repository root:
 
-    python docker/build-zip.py
+    python docker/build-zip.py            private build: includes blueprints/ (the guide's pack)
+    python docker/build-zip.py --public   public build: leaves the guide's pack out
 """
 import os
 import re
@@ -10,12 +11,16 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INCLUDE_FILES = ["schema-editor.php", "uninstall.php", "README.md", "CHANGELOG.md", "composer.json"]
-INCLUDE_DIRS = ["src", "assets", "templates"]
+INCLUDE_DIRS = ["src", "assets", "templates", "config"]
+PUBLIC = "--public" in sys.argv[1:]
+# The guide's blueprint pack comes from a private repository; only private builds carry it.
+if not PUBLIC and os.path.isdir(os.path.join(ROOT, "blueprints")):
+    INCLUDE_DIRS.append("blueprints")
 
 with open(os.path.join(ROOT, "schema-editor.php"), encoding="utf-8") as fh:
     version = re.search(r"Version:\s*([0-9.]+)", fh.read()).group(1)
 
-out = os.path.join(ROOT, "dist", f"schema-editor-{version}.zip")
+out = os.path.join(ROOT, "dist", f"schema-editor-{version}{'' if PUBLIC else '-private'}.zip")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 if os.path.exists(out):
     os.remove(out)

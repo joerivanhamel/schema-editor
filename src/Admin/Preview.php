@@ -12,6 +12,7 @@ namespace JoeriVanhamel\SchemaEditor\Admin;
 use InvalidArgumentException;
 use JoeriVanhamel\SchemaEditor\Output\Engine;
 use JoeriVanhamel\SchemaEditor\Output\GraphMerger;
+use JoeriVanhamel\SchemaEditor\Output\GraphPruner;
 use JoeriVanhamel\SchemaEditor\Render\Context;
 use JoeriVanhamel\SchemaEditor\Render\Renderer;
 use JoeriVanhamel\SchemaEditor\Render\WordPressResolver;
@@ -73,6 +74,11 @@ final class Preview {
 		$graph    = [];
 		$matched  = [];
 		$list     = $this->repository->all( true );
+		// The page type the site's mapping gives this post, so the preview shows the whole graph.
+		$page_type = $this->engine->pageTypeTemplate( $request );
+		if ( null !== $page_type ) {
+			$list[] = $page_type;
+		}
 		if ( $current ) {
 			$list = array_filter( $list, static fn( Template $t ): bool => $t->postId !== $editing_id );
 			$list[] = $current;
@@ -101,7 +107,7 @@ final class Preview {
 				'matched'  => $matched,
 				'graph'    => [
 					'@context' => 'https://schema.org',
-					'@graph'   => array_values( $graph ),
+					'@graph'   => array_values( null === $page_type ? $graph : GraphPruner::prune( $graph ) ),
 				],
 				'warnings' => $this->engine->matching( $request ) ? [] : [ __( 'No saved template applies to this post.', 'schema-editor' ) ],
 				'fields'   => self::fieldInventory( $post ),

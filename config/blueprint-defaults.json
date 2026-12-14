@@ -1,0 +1,185 @@
+{
+  "about": "Starting sources for blueprint slots, used when a site's mapping says nothing about a slot. Only values every WordPress site has, read from WordPress or Rank Math; a mapping can override or switch off each one (false). 'required' names the properties a node must keep or it is left out whole, by node name or type. WooCommerce sources (wc.*) are empty on any page that is not a product, so they are safe as defaults.",
+  "required": {
+    "organization": [
+      "name"
+    ],
+    "location": [
+      "name"
+    ],
+    "website": [
+      "url"
+    ],
+    "webpage": [
+      "url"
+    ],
+    "breadcrumb": [
+      "itemListElement"
+    ],
+    "itemlist": [
+      "itemListElement"
+    ],
+    "image": [
+      "url"
+    ],
+    "article": [
+      "headline"
+    ],
+    "service": [
+      "name"
+    ],
+    "product": [
+      "name"
+    ],
+    "productgroup": [
+      "name"
+    ],
+    "person": [
+      "name"
+    ],
+    "event": [
+      "name",
+      "startDate"
+    ],
+    "job": [
+      "title",
+      "datePosted"
+    ],
+    "course": [
+      "name"
+    ],
+    "software": [
+      "name"
+    ],
+    "video": [
+      "name",
+      "thumbnailUrl",
+      "uploadDate"
+    ],
+    "offercatalog": [
+      "itemListElement"
+    ]
+  },
+  "paths": {
+    "organization.name": "business.name || rankmath.titles.knowledgegraph_name || site.name",
+    "organization.url": "site.url",
+    "organization.legalName": "business.legal_name",
+    "organization.description": "business.description",
+    "organization.telephone": "business.phone",
+    "organization.email": "business.email",
+    "organization.vatID": "business.vat_id",
+    "organization.address.streetAddress": "business.street || rankmath.titles.local_address.streetAddress",
+    "organization.address.addressLocality": "business.locality || rankmath.titles.local_address.addressLocality",
+    "organization.address.addressRegion": "business.region || rankmath.titles.local_address.addressRegion",
+    "organization.address.postalCode": "business.postcode || rankmath.titles.local_address.postalCode",
+    "organization.address.addressCountry": "business.country || rankmath.titles.local_address.addressCountry",
+    "organization.sameAs": "business.profiles",
+    "organization.openingHoursSpecification": {
+      "each": "business.opening_hours | opening_hours",
+      "slots": {
+        "dayOfWeek": "item.days",
+        "opens": "item.opens",
+        "closes": "item.closes"
+      }
+    },
+    "organization.logo.url": "business.logo | image || rankmath.titles.knowledgegraph_logo",
+    "organization.logo.contentUrl": "business.logo | image || rankmath.titles.knowledgegraph_logo",
+    "organization.logo.width": "business.logo | image_width || rankmath.titles.knowledgegraph_logo_id | image_width",
+    "organization.logo.height": "business.logo | image_height || rankmath.titles.knowledgegraph_logo_id | image_height",
+    "website.url": "site.url",
+    "website.name": "rankmath.titles.website_name || site.name",
+    "website.alternateName": "rankmath.titles.website_alternate_name",
+    "webpage.url": "page.url",
+    "webpage.name": "page.title",
+    "webpage.description": "page.description",
+    "webpage.datePublished": "post.date",
+    "webpage.dateModified": "post.modified",
+    "breadcrumb.itemListElement": {
+      "each": "page.breadcrumbs",
+      "slots": {
+        "position": "item.position",
+        "name": "item.name",
+        "item": "item.url"
+      }
+    },
+    "image.url": "post.featured_image",
+    "image.contentUrl": "post.featured_image",
+    "image.width": "post.featured_image_id | image_width",
+    "image.height": "post.featured_image_id | image_height",
+    "image.caption": "post.featured_image_id | image_caption",
+    "article.headline": "post.title",
+    "article.description": "page.description",
+    "article.image": "post.featured_image",
+    "article.datePublished": "post.date",
+    "article.dateModified": "post.modified",
+    "article.articleSection": "terms.category.first",
+    "article.author.0.@id": "{{ post.author.url }}#person",
+    "article.author.0.name": "post.author.name",
+    "article.author.0.url": "post.author.url",
+    "service.name": "post.title",
+    "service.url": "page.url",
+    "service.description": "page.description",
+    "product.name": "post.title",
+    "product.url": "page.url",
+    "product.image": "wc.images || post.featured_image",
+    "event.name": "post.title",
+    "event.url": "page.url",
+    "job.title": "post.title",
+    "course.name": "post.title",
+    "course.url": "page.url",
+    "product.description": "wc.short_description || page.description",
+    "product.sku": "wc.sku",
+    "product.gtin8": "wc.gtin8",
+    "product.gtin12": "wc.gtin12",
+    "product.gtin13": "wc.gtin13",
+    "product.gtin14": "wc.gtin14",
+    "product.brand.name": "wc.brand",
+    "product.weight.value": "wc.weight",
+    "product.weight.unitCode": "wc.weight_unit_code",
+    "product.offers.url": "page.url",
+    "product.offers.price": "wc.price",
+    "product.offers.priceCurrency": "wc.currency",
+    "product.offers.availability": "wc.availability",
+    "product.offers.priceValidUntil": "wc.sale_ends",
+    "product.aggregateRating.ratingValue": "wc.rating.average",
+    "product.aggregateRating.reviewCount": "wc.rating.count",
+    "product.aggregateRating.bestRating": "wc.rating.best",
+    "product.aggregateRating.worstRating": "wc.rating.worst",
+    "product.review": {
+      "each": "wc.reviews",
+      "slots": {
+        "author.name": "item.author",
+        "datePublished": "item.date",
+        "reviewBody": "item.body",
+        "reviewRating.ratingValue": "item.rating",
+        "reviewRating.bestRating": "item.best",
+        "reviewRating.worstRating": "item.worst"
+      }
+    },
+    "productgroup.name": "post.title",
+    "productgroup.url": "page.url",
+    "productgroup.description": "wc.short_description || page.description",
+    "productgroup.brand.name": "wc.brand",
+    "productgroup.productGroupID": "wc.sku",
+    "productgroup.hasVariant": {
+      "each": "wc.variations",
+      "slots": {
+        "@id": "{{ item.url }}#product",
+        "name": "item.name",
+        "sku": "item.sku",
+        "gtin8": "item.gtin8",
+        "gtin12": "item.gtin12",
+        "gtin13": "item.gtin13",
+        "gtin14": "item.gtin14",
+        "image": "item.image",
+        "offers.url": "item.url",
+        "offers.price": "item.price",
+        "offers.priceCurrency": "item.currency",
+        "offers.availability": "item.availability"
+      }
+    }
+  },
+  "types": {
+    "*.inLanguage": "site.language"
+  }
+}

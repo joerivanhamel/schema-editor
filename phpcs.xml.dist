@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+	WordPress Coding Standards for Schema Editor. Run with `composer cs`.
+	The security, database and WordPress-API rules apply in full. The naming and layout rules below are switched off
+	because the plugin uses namespaced PSR-4 classes (Composer-style file names and camelCase methods); see
+	docs/decisions/2026-12-14-coding-standards.md.
+-->
+<ruleset name="schema-editor">
+	<file>schema-editor.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+	<arg name="extensions" value="php"/>
+	<arg value="s"/>
+	<config name="minimum_wp_version" value="6.4"/>
+	<config name="testVersion" value="8.1-"/>
+
+	<rule ref="WordPress-Extra">
+		<!-- PSR-4 layout: class files named after the class, camelCase methods and properties. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<exclude name="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid"/>
+		<exclude name="WordPress.NamingConventions.ValidVariableName"/>
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+		<!-- House style: short arrays, short ternaries, no Yoda conditions, no column alignment. -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+		<exclude name="Universal.Operators.DisallowShortTernary"/>
+		<exclude name="WordPress.PHP.YodaConditions"/>
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"/>
+		<exclude name="Squiz.PHP.DisallowMultipleAssignments"/>
+		<!-- Exception messages are escaped where they are shown (esc_html, textContent), not where they are thrown. -->
+		<exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
+	</rule>
+
+	<!-- The template language and mapping run without WordPress too (unit tests, the offline blueprint render), so they
+	     use PHP's own json_encode and strip_tags. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/src/Render/Expression\.php$</exclude-pattern>
+		<exclude-pattern>/src/Mapping/Mapping\.php$</exclude-pattern>
+		<exclude-pattern>/src/Admin/SiteSetup/FormReader\.php$</exclude-pattern>
+		<exclude-pattern>/src/Admin/SiteSetup/SlotTable\.php$</exclude-pattern>
+	</rule>
+	<!-- schema_editor/breadcrumbs is a published filter name; renaming it would break sites that use it. -->
+	<rule ref="WordPress.NamingConventions.ValidHookName">
+		<exclude-pattern>/src/Render/Breadcrumbs\.php$</exclude-pattern>
+	</rule>
+</ruleset>

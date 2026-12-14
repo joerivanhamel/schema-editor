@@ -11,6 +11,7 @@ namespace JoeriVanhamel\SchemaEditor\Output;
 
 use JoeriVanhamel\SchemaEditor\Render\Context;
 use JoeriVanhamel\SchemaEditor\Render\Renderer;
+use JoeriVanhamel\SchemaEditor\Template\PageTypeTemplatesInterface;
 use JoeriVanhamel\SchemaEditor\Template\Repository;
 use JoeriVanhamel\SchemaEditor\Template\RequestContext;
 use JoeriVanhamel\SchemaEditor\Template\Targets;
@@ -28,9 +29,13 @@ final class Engine {
 	public const MODE_RANKMATH   = 'rankmath';
 	public const MODE_STANDALONE = 'standalone';
 
+	/**
+	 * @param PageTypeTemplatesInterface|null $pageTypes The template the site's mapping builds for a request.
+	 */
 	public function __construct(
 		private readonly Repository $repository,
-		private readonly Renderer $renderer
+		private readonly Renderer $renderer,
+		private readonly ?PageTypeTemplatesInterface $pageTypes = null
 	) {
 	}
 
@@ -40,12 +45,37 @@ final class Engine {
 	 * @return array<int,Template>
 	 */
 	public function matching( RequestContext $request, ?string $mode = null ): array {
-		return array_values(
+		$list = array_values(
 			array_filter(
 				$this->repository->all(),
 				static fn( Template $t ): bool => ( null === $mode || $t->runsIn( $mode ) ) && Targets::applies( $t, $request )
 			)
 		);
+		$page_type = $this->pageTypeTemplate( $request );
+		if ( null !== $page_type && ( null === $mode || $page_type->runsIn( $mode ) ) ) {
+			$list[] = $page_type;
+			usort( $list, static fn( Template $a, Template $b ): int => [ $a->priority, $a->name ] <=> [ $b->priority, $b->name ] );
+		}
+		return $list;
+	}
+
+	/**
+	 * The template the site's mapping builds for this request, if a page type matches it.
+	 */
+	public function pageTypeTemplate( RequestContext $request ): ?Template {
+		return $this->pageTypes?->first( $request );
+	}
+
+	/**
+	 * The graph the plugin prints on its own: every standalone template applied to an empty graph; when a page type
+	 * applies, broken references and nodes left with only links are then removed (GraphPruner).
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public function standaloneGraph( RequestContext $request, Context $context ): array {
+		$graph = $this->apply( [], $request, $context, self::MODE_STANDALONE );
+		// Only a graph a page type took part in is pruned, so a site without a mapping prints what 0.2.0 printed.
+		return null === $this->pageTypeTemplate( $request ) ? $graph : GraphPruner::prune( $graph );
 	}
 
 	/**

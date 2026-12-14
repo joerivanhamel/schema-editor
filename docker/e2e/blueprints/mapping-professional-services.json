@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "siteType": "professional-services",
+  "site": {
+    "slots": {
+      "organization.foundingDate": false
+    },
+    "changes": {
+      "remove": [
+        "organization.hasCertification",
+        "organization.memberOf",
+        "organization.identifier",
+        "organization.founder",
+        "organization.openingHoursSpecification",
+        "organization.geo"
+      ],
+      "set": {
+        "organization.@type": "FinancialService"
+      }
+    }
+  },
+  "pageTypes": [
+    {
+      "id": "home",
+      "label": "Home page",
+      "blueprint": "professional-services/home",
+      "targets": [
+        {
+          "type": "front_page"
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "label": "Service pages",
+      "blueprint": "professional-services/service-page",
+      "targets": [
+        {
+          "type": "term",
+          "value": "category:services"
+        }
+      ],
+      "slots": {
+        "service.serviceType": "acf.service_type",
+        "service.areaServed.name": "settings.se_area_name",
+        "service.areaServed.sameAs": "settings.se_area_wikidata",
+        "service.offers.url": "page.url",
+        "service.offers.priceCurrency": {
+          "fixed": "GBP"
+        },
+        "service.offers.priceSpecification.priceCurrency": {
+          "fixed": "GBP"
+        },
+        "service.offers.priceSpecification.minPrice": "acf.price_from",
+        "service.offers.priceSpecification.unitText": "acf.price_unit",
+        "service.offers.priceSpecification.valueAddedTaxIncluded": {
+          "fixed": false
+        },
+        "service.offers.priceSpecification.description": false
+      },
+      "changes": {
+        "remove": [
+          "service.audience",
+          "webpage.dateModified"
+        ],
+        "set": {
+          "service.slogan": "{{ acf.slogan }}",
+          "webpage.@type": "ItemPage",
+          "webpage.speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": [
+              ".service-summary"
+            ]
+          }
+        },
+        "add": [
+          {
+            "@type": "ContactPoint",
+            "@id": "{{site.url}}#contact",
+            "contactType": "customer service",
+            "telephone": "{{ business.phone }}",
+            "@required": [
+              "telephone"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blog",
+      "label": "Blog posts",
+      "blueprint": "professional-services/blog-post",
+      "targets": [
+        {
+          "type": "post_type",
+          "value": "post"
+        }
+      ],
+      "exclude": [
+        {
+          "type": "term",
+          "value": "category:services"
+        }
+      ],
+      "slots": {
+        "article.about.name": false,
+        "article.mentions.@id": false
+      }
+    }
+  ]
+}

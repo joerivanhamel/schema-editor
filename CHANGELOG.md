@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+Sites can start from the schema markup guide's blueprints and map them to their own data once, instead of writing
+templates.
+
+- Site setup (Schema Editor → Site setup): choose the kind of site, set the site-wide Organisation and WebSite
+  sources, and add page types (a blueprint plus where it applies). Per page type every part of the blueprint is
+  listed with the guide's Pick, its example and its default source; each part can take a source from the site's
+  own fields, a fixed value or JSON, be switched off or be removed. Any part can be set (also new ones and
+  `@type`) and whole nodes added. "Make it my own" turns a page type into an ordinary template. A preview shows
+  the graph for any post, the parts that came out empty and the guide's main structural checks.
+- The setup is one JSON document (option `schema_editor_mapping`, not autoloaded), with WP-CLI
+  `wp schema-editor mapping export|import|validate|slots|sources|own` and `wp schema-editor blueprints
+  list|import|clear`. The guide's rules are advice: warnings, never blocks.
+- Blueprints: `blueprints/guide-pack.json`, built from the guide by `npm run sync-guide`, ships in private builds
+  only (`docker/build-zip.py --public` leaves it out); a newer pack can be uploaded. Compiled page types are cached
+  and rebuilt when the setup, the pack or the plugin version changes.
+- WooCommerce sources `wc.*`: displayed price, regular and sale price, sale end, currency, SKU, GTIN by length,
+  stock status, images, brand, categories, weight with its unit code, ratings and reviews (only while the shop
+  shows them) and variations. Product pages fill without mapping.
+- Output: on pages a page type applies to, the plugin's own graph is pruned: references to nodes that are not in
+  the graph are removed, and so are nodes left with nothing but links. Pages without a page type print exactly
+  what 0.2.0 printed. The plugin's own graph also escapes `<`, `>` and `&` in the JSON (the guide's T-05),
+  instead of only `</`.
+- Fix: a literal `false` in a template (for example `"isAccessibleForFree": false`) was dropped; it is now kept.
+  A placeholder that resolves to false is still left out.
+- Standalone: the plugin needs no other plugin. Schema Editor → Business details keeps the business's name, legal
+  name, description, logo, phone, email, address, VAT number, profiles and opening hours (`business.*`); the
+  blueprints read them first, then Rank Math's settings, then WordPress. New installs start on "Standalone"; a
+  site that already has templates keeps its output mode. While the plugin prints its own graph, Rank Math's,
+  Yoast's, AIOSEO's and WooCommerce's front-end JSON-LD is switched off (setting, on by default), so a page has one
+  graph. Without ACF, `acf.*` and `option.*` read the values where ACF stores them. The Rank Math merge mode stays.
+- Filter `number`; Site setup applies it wherever the guide's example is a number, because ACF and post meta give
+  numbers as text ("450"), which the vocabulary rejects for a price. Found in the Docker run.
+- The preview's "defined twice" warning says why it happens (an older template and a page type build the same
+  node) and what to do.
+- Development: WordPress Coding Standards check (`composer cs`), clean; tests also pass on PHP 8.1.
+- Site setup fits narrow screens: long default sources wrap, and the page-type list and the added rows stack on
+  mobile, so the page no longer scrolls sideways.
+- The Site setup preview also flags types the guide does not use (O-04, such as ProfessionalService).
+- Uninstall (with "delete on uninstall") also removes the setup, an uploaded pack and the Business details.
+
 ## 0.2.0 — 2026-09-29
 
 The plugin can now carry a site's whole graph, so Rank Math's Schema module can be switched off while the rest of

@@ -23,10 +23,26 @@ final class Settings {
 		'debug_comment'           => false,    // print an HTML comment naming the templates that ran
 		'delete_on_uninstall'     => false,    // remove the templates when the plugin is deleted
 		'breadcrumb_callback'     => '',       // a theme function returning the visible breadcrumb trail (page.breadcrumbs)
+		'other_schema_off'        => true,     // while the plugin prints its own graph, switch off Rank Math's, Yoast's and AIOSEO's
 	];
 
 	/** @var array<string,mixed>|null */
 	private ?array $values = null;
+
+	/**
+	 * The settings to store when the plugin is first activated: a new site prints the plugin's own graph and needs no
+	 * other plugin. A site that already has templates (an upgrade or a reactivation) keeps what it had, so its output
+	 * does not change. Null when nothing should be stored.
+	 *
+	 * @param mixed $stored        The option as stored now (false when there is none).
+	 * @return array<string,mixed>|null
+	 */
+	public static function onFirstActivation( mixed $stored, bool $has_templates ): ?array {
+		if ( false !== $stored || $has_templates ) {
+			return null;
+		}
+		return [ 'output_mode' => 'standalone' ] + self::DEFAULTS;
+	}
 
 	public function get( string $key ): mixed {
 		$this->load();
@@ -57,6 +73,7 @@ final class Settings {
 			'debug_comment'           => ! empty( $input['debug_comment'] ),
 			'delete_on_uninstall'     => ! empty( $input['delete_on_uninstall'] ),
 			'breadcrumb_callback'     => self::callbackName( $input['breadcrumb_callback'] ?? '' ),
+			'other_schema_off'        => ! empty( $input['other_schema_off'] ),
 		];
 	}
 

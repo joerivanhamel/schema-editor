@@ -38,7 +38,7 @@ final class GraphPreview {
 		$request = RequestContext::fromWordPress();
 		$context = new Context( $request->postId ? get_post( $request->postId ) : null );
 		$names   = array_map( static fn( $t ): string => $t->name, $this->engine->matching( $request, Engine::MODE_STANDALONE ) );
-		$graph   = $this->engine->apply( [], $request, $context, Engine::MODE_STANDALONE );
+		$graph   = $this->engine->standaloneGraph( $request, $context );
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		wp_send_json(

@@ -1,0 +1,10 @@
+{
+  "name": "schema-editor-dev-tools",
+  "private": true,
+  "description": "Development scripts for Schema Editor: guide sync and output checks. No dependencies; Node 18+ (check-output also needs PHP 8.1+).",
+  "scripts": {
+    "sync-guide": "node tools/sync-guide.mjs",
+    "test": "node --test tools/",
+    "check-output": "php tools/render-blueprints.php build/blueprint-output && node tools/guide-checks/tools/check-templates.mjs build/blueprint-output && node tools/guide-checks/tools/check-vocabulary.mjs build/blueprint-output"
+  }
+}

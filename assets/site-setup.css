@@ -1,0 +1,33 @@
+/* Site setup screen. Colours follow the WordPress admin palette. */
+.se-setup .se-slots th[scope="row"] { width: 28%; font-weight: 400; }
+.se-setup .se-slots .se-prop { font-weight: 600; }
+.se-setup .se-slots code { font-size: 11px; word-break: break-all; }
+.se-setup .se-slots .description { overflow-wrap: anywhere; } /* long sources without spaces (a JSON list rule) must wrap, or the page scrolls sideways */
+.se-setup .se-slots input.regular-text { width: 100%; max-width: 28em; }
+.se-setup .se-slots input:disabled { background: #f6f7f7; }
+.se-setup .se-depth-1 th[scope="row"] { padding-left: 24px; }
+.se-setup .se-depth-2 th[scope="row"] { padding-left: 40px; }
+.se-setup .se-depth-3 th[scope="row"], .se-setup .se-depth-4 th[scope="row"] { padding-left: 56px; }
+.se-setup .se-removed th, .se-setup .se-removed td.se-example { opacity: .55; text-decoration: line-through; }
+.se-setup .se-example { color: #50575e; max-width: 18em; overflow-wrap: anywhere; }
+.se-setup .se-pick, .se-setup .se-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; background: #f0f0f1; color: #1d2327; }
+.se-setup .se-pick-core { background: #d1e4dd; }
+.se-setup .se-pick-sign-off { background: #fcf0d1; }
+.se-setup .se-pick-never { background: #facfd2; }
+.se-setup .se-actions form { display: inline; }
+.se-setup .se-actions .button { margin: 0 4px 4px 0; }
+.se-setup .se-rows { margin: 0; }
+.se-setup .se-row { margin: 0 0 6px; }
+.se-setup .se-advice { list-style: disc; margin-left: 1.5em; }
+.se-setup .se-graph { max-height: 480px; overflow: auto; background: #f6f7f7; padding: 12px; border: 1px solid #dcdcde; }
+
+@media screen and (max-width: 782px) {
+	.se-setup .se-slots thead { display: none; }
+	.se-setup .se-slots tr, .se-setup .se-slots th, .se-setup .se-slots td { display: block; width: auto !important; padding-left: 12px !important; }
+	.se-setup .se-slots tr { border-bottom: 1px solid #dcdcde; }
+	.se-setup .se-slots input.regular-text { max-width: none; }
+	.se-setup .se-rows input.regular-text, .se-setup .se-rows select { width: 100%; max-width: 100%; box-sizing: border-box; }
+	.se-setup .se-page-types thead { display: none; }
+	.se-setup .se-page-types tr, .se-setup .se-page-types td { display: block; width: auto; }
+	.se-setup .se-page-types tr { border-bottom: 1px solid #dcdcde; }
+}

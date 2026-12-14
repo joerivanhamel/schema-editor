@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "siteType": "ecommerce",
+  "site": {
+    "slots": {
+      "organization.contactPoint.contactType": {
+        "fixed": "customer service"
+      },
+      "organization.contactPoint.telephone": "business.phone",
+      "organization.contactPoint.email": "business.email"
+    },
+    "changes": {
+      "remove": [
+        "organization.contactPoint.hoursAvailable"
+      ]
+    }
+  },
+  "pageTypes": [
+    {
+      "id": "home",
+      "label": "Home page",
+      "blueprint": "ecommerce/home",
+      "targets": [
+        {
+          "type": "front_page"
+        }
+      ]
+    },
+    {
+      "id": "variable-products",
+      "label": "Products with variations",
+      "blueprint": "ecommerce/product-variants",
+      "targets": [
+        {
+          "type": "term",
+          "value": "product_type:variable"
+        }
+      ],
+      "slots": {
+        "productgroup.variesBy": {
+          "fixed": [
+            "https://schema.org/size"
+          ]
+        },
+        "productgroup.hasVariant": {
+          "each": "wc.variations",
+          "slots": {
+            "@id": "{{ item.url }}#product",
+            "name": "item.name",
+            "sku": "item.sku",
+            "gtin13": "item.gtin13",
+            "size": "item.attributes.size",
+            "color": false,
+            "image": "item.image",
+            "offers.url": "item.url",
+            "offers.price": "item.price",
+            "offers.priceCurrency": "item.currency",
+            "offers.availability": "item.availability",
+            "offers.itemCondition": {
+              "fixed": "https://schema.org/NewCondition"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "products",
+      "label": "Products",
+      "blueprint": "ecommerce/product-with-reviews",
+      "targets": [
+        {
+          "type": "post_type",
+          "value": "product"
+        }
+      ],
+      "slots": {
+        "product.mpn": false,
+        "product.category": "wc.categories | first",
+        "product.offers.itemCondition": {
+          "fixed": "https://schema.org/NewCondition"
+        }
+      }
+    }
+  ]
+}

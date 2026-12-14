@@ -14,7 +14,7 @@ use JoeriVanhamel\SchemaEditor\Template\Template;
 /**
  * Rendering rules, which are what make the output safe to print without anyone checking it by hand:
  *
- *  - A property whose value resolves to nothing is omitted. A string with several placeholders is omitted when
+ *  - A property whose value resolves to nothing is omitted (a literal false in the template is kept). A string with several placeholders is omitted when
  *    any of them is empty (no "Home › " leftovers).
  *  - An object with nothing left but "@type" is omitted; an empty list is omitted.
  *  - A node that lacks a property named in "@required" is omitted entirely.
@@ -246,7 +246,9 @@ final class Renderer {
 				continue;
 			}
 			$rendered = $this->renderValue( $value, $context );
-			if ( Expression::isEmpty( $rendered ) ) {
+			// A false written into the template is a value ("isAccessibleForFree": false); a placeholder that
+			// resolves to false is not.
+			if ( Expression::isEmpty( $rendered ) && false !== $value ) {
 				continue;
 			}
 			if ( '@type' === $property && is_array( $rendered ) ) {
@@ -279,7 +281,7 @@ final class Renderer {
 			$list = [];
 			foreach ( $value as $entry ) {
 				$rendered = $this->renderValue( $entry, $context );
-				if ( Expression::isEmpty( $rendered ) ) {
+				if ( Expression::isEmpty( $rendered ) && false !== $entry ) {
 					continue;
 				}
 				$spliced = is_string( $entry ) || ( is_array( $entry ) && isset( $entry['@each'] ) );

@@ -8,3 +8,5 @@
 .DS_Store
 Thumbs.db
 /docker/e2e/out/
+/build/
+__pycache__/

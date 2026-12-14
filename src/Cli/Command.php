@@ -87,7 +87,7 @@ final class Command {
 		sort( $files );
 		$documents = [];
 		foreach ( $files as $file ) {
-			$decoded = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- local file.
+			$decoded = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file given on the command line, not a URL.
 			if ( ! is_array( $decoded ) ) {
 				WP_CLI::error( "Not valid JSON: $file" );
 			}
@@ -154,7 +154,7 @@ final class Command {
 		$matched = $this->engine->matching( $request, Engine::MODE_STANDALONE );
 		WP_CLI::log( 'Request: ' . $request->postType . ' #' . $request->postId . ' template ' . $request->pageTemplate );
 		WP_CLI::log( 'Templates: ' . ( $matched ? implode( ', ', array_map( static fn( $t ) => $t->name, $matched ) ) : 'none' ) );
-		$graph = $this->engine->apply( [], $request, new Context( $post ), Engine::MODE_STANDALONE );
+		$graph = $this->engine->standaloneGraph( $request, new Context( $post ) );
 		WP_CLI::line( Repository::encode( [ '@context' => 'https://schema.org', '@graph' => array_values( $graph ) ] ) );
 	}
 }

@@ -74,6 +74,16 @@ final class RendererTest extends TestCase {
 		self::assertSame( 'Meta desc', $ops[0]['node']['description'] );
 	}
 
+	public function testALiteralFalseIsKeptAndAFalsePlaceholderIsNot(): void {
+		$ops = $this->render(
+			[ [ '@type' => 'Article', 'name' => 'x', 'isAccessibleForFree' => false, 'flags' => [ false ], 'hidden' => '{{ acf.off }}' ] ],
+			[ 'acf' => [ 'off' => false ] ]
+		);
+		self::assertFalse( $ops[0]['node']['isAccessibleForFree'] );
+		self::assertSame( [ false ], $ops[0]['node']['flags'] );
+		self::assertArrayNotHasKey( 'hidden', $ops[0]['node'] );
+	}
+
 	public function testLiteralAlternative(): void {
 		$ops = $this->render( [ [ '@type' => 'Thing', 'name' => "{{acf.nothing || 'Fallback name'}}" ] ] );
 		self::assertSame( 'Fallback name', $ops[0]['node']['name'] );

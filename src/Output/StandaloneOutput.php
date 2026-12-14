@@ -28,7 +28,7 @@ final class StandaloneOutput {
 	public function print(): void {
 		$request = RequestContext::fromWordPress();
 		$context = new Context( $request->postId ? get_post( $request->postId ) : null );
-		$graph   = $this->engine->apply( [], $request, $context, Engine::MODE_STANDALONE );
+		$graph   = $this->engine->standaloneGraph( $request, $context );
 		if ( [] === $graph ) {
 			return;
 		}
@@ -37,13 +37,13 @@ final class StandaloneOutput {
 				'@context' => 'https://schema.org',
 				'@graph'   => array_values( $graph ),
 			],
-			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+			// JSON-LD is not HTML: a "<" inside a string could close the script element, so every "<" (and ">", "&")
+			// is written as a \u escape (rulebook T-05).
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP
 		);
 		if ( false === $json ) {
 			return;
 		}
-		// JSON-LD is not HTML: "<" inside a string must not close the script element. Unicode-escape it.
-		$json = str_replace( '</', '<\/', $json );
 		echo '<script type="application/ld+json" class="schema-editor">' . $json . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD, encoded above.
 	}
 }

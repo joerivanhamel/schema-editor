@@ -9,13 +9,23 @@ declare(strict_types=1);
 
 namespace JoeriVanhamel\SchemaEditor;
 
+use JoeriVanhamel\SchemaEditor\Admin\BusinessPage;
 use JoeriVanhamel\SchemaEditor\Admin\MetaBoxes;
 use JoeriVanhamel\SchemaEditor\Admin\PostType;
 use JoeriVanhamel\SchemaEditor\Admin\Preview;
 use JoeriVanhamel\SchemaEditor\Admin\SettingsPage;
+use JoeriVanhamel\SchemaEditor\Admin\SiteSetup\SetupActions;
+use JoeriVanhamel\SchemaEditor\Admin\SiteSetup\SetupPreview;
+use JoeriVanhamel\SchemaEditor\Admin\SiteSetup\SiteSetupPage;
+use JoeriVanhamel\SchemaEditor\Blueprint\PackStore;
+use JoeriVanhamel\SchemaEditor\Cli\BlueprintsCommand;
 use JoeriVanhamel\SchemaEditor\Cli\Command;
+use JoeriVanhamel\SchemaEditor\Cli\MappingCommand;
+use JoeriVanhamel\SchemaEditor\Mapping\CompiledPageTypes;
+use JoeriVanhamel\SchemaEditor\Mapping\MappingStore;
 use JoeriVanhamel\SchemaEditor\Output\Engine;
 use JoeriVanhamel\SchemaEditor\Output\GraphPreview;
+use JoeriVanhamel\SchemaEditor\Output\OtherSchemaOff;
 use JoeriVanhamel\SchemaEditor\Output\RankMathBridge;
 use JoeriVanhamel\SchemaEditor\Output\StandaloneOutput;
 use JoeriVanhamel\SchemaEditor\Render\Renderer;
@@ -30,23 +40,36 @@ final class Plugin {
 	private readonly Settings $settings;
 	private readonly Repository $repository;
 	private readonly Engine $engine;
+	private readonly MappingStore $mappings;
+	private readonly PackStore $packs;
+	private readonly CompiledPageTypes $pageTypes;
 
 	public function __construct() {
 		$this->settings   = new Settings();
 		$this->repository = new Repository();
-		$this->engine     = new Engine( $this->repository, new Renderer( new WordPressResolver() ) );
+		$this->mappings   = new MappingStore();
+		$this->packs      = PackStore::forPlugin();
+		$this->pageTypes  = new CompiledPageTypes( $this->mappings, $this->packs );
+		$this->engine     = new Engine( $this->repository, new Renderer( new WordPressResolver() ), $this->pageTypes );
 	}
 
 	public function boot(): void {
 		( new PostType() )->register();
+		$this->pageTypes->register();
 		if ( is_admin() ) {
 			( new MetaBoxes( $this->repository ) )->register();
 			( new Preview( $this->engine, $this->repository ) )->register();
 			( new SettingsPage( $this->settings, $this->repository ) )->register();
+			( new BusinessPage() )->register();
+			( new SiteSetupPage( $this->mappings, $this->packs, $this->settings ) )->register();
+			( new SetupActions( $this->mappings, $this->packs, $this->repository ) )->register();
+			( new SetupPreview( $this->mappings, $this->packs, $this->engine ) )->register();
 		}
 		add_action( 'init', [ $this, 'registerOutput' ], 20 );
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'schema-editor', new Command( $this->engine, $this->repository ) );
+			\WP_CLI::add_command( 'schema-editor mapping', new MappingCommand( $this->mappings, $this->packs, $this->repository ) );
+			\WP_CLI::add_command( 'schema-editor blueprints', new BlueprintsCommand( $this->packs ) );
 		}
 	}
 
@@ -70,6 +93,9 @@ final class Plugin {
 			return;
 		}
 		( new StandaloneOutput( $this->engine ) )->register();
+		if ( $this->settings->get( 'other_schema_off' ) ) {
+			( new OtherSchemaOff() )->register();
+		}
 	}
 
 	/**

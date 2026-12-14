@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JoeriVanhamel\SchemaEditor\Render;
 
+use JoeriVanhamel\SchemaEditor\Business\BusinessDetails;
 use JoeriVanhamel\SchemaEditor\Template\RequestContext;
 use WP_Post;
 use WP_Query;
@@ -29,6 +30,7 @@ use WP_Query;
  *   site.url | home_url | name | description | language   (url ends in "/", home_url does not)
  *   terms.TAXONOMY | terms.TAXONOMY.slugs   names (or slugs) of the post's terms in that taxonomy
  *   settings.NAME  a WordPress option
+ *   wc.*           a WooCommerce product's price, stock, identifiers, ratings and variations (WooCommerceValues)
  *   page.url | title | description | breadcrumbs   the page being rendered (see PageData)
  *   request.is_front_page | is_home | is_singular | is_page | is_archive | is_collection | is_search |
  *          is_author | is_404 | is_paged | post_type | taxonomy | term | page_template | slug | post_id
@@ -45,6 +47,12 @@ use WP_Query;
  */
 final class WordPressResolver implements ValueResolverInterface {
 
+	private ?BusinessDetails $business = null;
+
+	private function business(): BusinessDetails {
+		return $this->business ??= BusinessDetails::load();
+	}
+
 	public function resolve( string $path, Context $context ): mixed {
 		$segments  = explode( '.', $path );
 		$namespace = (string) array_shift( $segments );
@@ -57,8 +65,10 @@ final class WordPressResolver implements ValueResolverInterface {
 			'option'   => $this->acfValue( 'option', $segments ),
 			'meta'     => $this->metaValue( $this->postId( $context->post ), $segments ),
 			'rankmath' => $this->rankMathValue( $this->postId( $context->post ), $segments ),
+			'business' => $this->business()->value( $segments ),
 			'site'     => $this->siteValue( $segments ),
 			'terms'    => $this->termsValue( $this->postId( $context->post ), $segments ),
+			'wc'       => WooCommerceValues::value( $this->postId( $context->post ), $segments ),
 			'settings' => ArrayResolver::walk( get_option( (string) ( $segments[0] ?? '' ) ), array_slice( $segments, 1 ) ),
 			'page'     => PageData::value( $segments, $this->subject( $context ), $context->request ),
 			'request'  => ArrayResolver::walk( $context->request instanceof RequestContext ? $context->request->toArray() : ( is_array( $context->request ) ? $context->request : null ), $segments ),
@@ -347,8 +357,24 @@ final class WordPressResolver implements ValueResolverInterface {
 	 * @param array<int,string> $segments Field name then sub-keys.
 	 */
 	private function acfValue( int|string $scope, array $segments ): mixed {
-		if ( ! function_exists( 'get_field' ) || [] === $segments || ( is_int( $scope ) && 0 === $scope ) ) {
+		if ( [] === $segments || ( is_int( $scope ) && 0 === $scope ) ) {
 			return null;
+		}
+		if ( ! function_exists( 'get_field' ) ) {
+			// Without ACF, read the value where ACF stores it (post meta, or the "options_NAME" option), so a site
+			// that never had ACF, or removed it, still has its fields. Wildcards need ACF's field list.
+			$field = (string) array_shift( $segments );
+			if ( str_contains( $field, '*' ) ) {
+				return null;
+			}
+			$value = 'option' === $scope ? get_option( 'options_' . $field, null ) : get_post_meta( (int) $scope, $field, true );
+			if ( [] === $segments ) {
+				return $value;
+			}
+			if ( 'url' === $segments[0] && is_numeric( $value ) ) {
+				return $this->imageUrl( $value, $segments[1] ?? 'full' );
+			}
+			return ArrayResolver::walk( is_object( $value ) ? (array) $value : $value, $segments );
 		}
 		$field = (string) array_shift( $segments );
 		if ( str_contains( $field, '*' ) ) {

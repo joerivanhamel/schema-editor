@@ -147,6 +147,16 @@ final class Expression {
 				return is_numeric( $value ) ? (int) $value : ( is_scalar( $value ) && preg_match( '/-?\d+/', (string) $value, $m ) ? (int) $m[0] : null );
 			case 'float':
 				return is_numeric( $value ) ? (float) $value : null;
+			case 'number':
+				// A number stays one; numeric text ("450", "12.5", as ACF and post meta give it) becomes one;
+				// anything else is not a number and is left out rather than printed as text.
+				if ( is_int( $value ) || is_float( $value ) ) {
+					return $value;
+				}
+				if ( is_string( $value ) && preg_match( '/^\s*-?\d+(\.\d+)?\s*$/', $value ) ) {
+					return str_contains( $value, '.' ) ? (float) $value : (int) $value;
+				}
+				return null;
 			case 'bool':
 				return in_array( is_scalar( $value ) ? strtolower( (string) $value ) : $value, [ '1', 'true', 'yes', 'on', 1, true ], true );
 			case 'lower':
@@ -254,7 +264,7 @@ final class Expression {
 			case 'unique':
 				return is_array( $value ) ? array_values( array_unique( array_filter( $value, 'is_scalar' ) ) ) : $value;
 			case 'time':
-				// "8:00", "08:00" or "08:00:00" to "08:00".
+				// Turns 8:00, 08:00 and 08:00:00 into 08:00.
 				return is_scalar( $value ) && preg_match( '/^\s*(\d{1,2}):(\d{2})/', (string) $value, $m ) ? sprintf( '%02d:%s', (int) $m[1], $m[2] ) : null;
 			case 'opening_hours':
 				return is_array( $value ) ? self::openingHours( $value ) : null;
